@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Glowing Future</title>
+  <meta name="description" content="Glowing Future - animated neon learning site" />
+  <style>
+    /* RESET */
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial;background:#05060a;color:#e6f0ff;overflow-x:hidden}
+
+    /* Shared neon glow utils */
+    .neon-text{text-shadow:0 0 8px rgba(255,255,255,.05),0 0 20px currentColor;}
+    .container{max-width:1100px;margin:0 auto;padding:28px}
+    nav{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+    .brand{font-weight:700;font-size:1.5rem;letter-spacing:1px}
+    .navlinks a{margin-left:16px;text-decoration:none;font-weight:600;padding:8px 12px;border-radius:10px}
+    .btn{display:inline-block;padding:10px 16px;border-radius:12px;text-decoration:none;font-weight:700}
+
+    /* PAGE LAYOUT / SPA sections */
+    header.site-header{position:relative}
+    section.page{min-height:calc(100vh - 96px);padding:40px 0;display:none}
+    section.page.active{display:block}
+
+    /* animated background ribbons */
+    .bg-anim{position:absolute;inset:0;z-index:-1;overflow:hidden}
+    .ribbon{position:absolute;filter:blur(36px);opacity:.22;mix-blend-mode:screen;border-radius:999px}
+
+    /* Home theme (light blue/dark blue) */
+    #home .ribbon.r1{width:700px;height:300px;background:linear-gradient(90deg,#00e5ff,#0056ff);left:-120px;top:10%;transform:rotate(-20deg);animation:float 12s ease-in-out infinite}
+    #home .ribbon.r2{width:500px;height:260px;background:linear-gradient(90deg,#002a7c,#00b0ff);right:-80px;bottom:0;transform:rotate(10deg);animation:float 11s ease-in-out infinite}
+
+    /* Courses theme (neon pink / light blue) */
+    #courses .ribbon.r1{width:700px;height:300px;background:linear-gradient(90deg,#ff2fa8,#00d8ff);left:-160px;top:0;transform:rotate(18deg);animation:float 14s ease-in-out infinite}
+    #courses .ribbon.r2{width:520px;height:260px;background:linear-gradient(90deg,#ff74c7,#6fe7ff);right:-40px;bottom:10%;transform:rotate(-12deg);animation:float 10s ease-in-out infinite}
+
+    /* Admission theme (neon purple / pink) */
+    #admission .ribbon.r1{width:720px;height:300px;background:linear-gradient(90deg,#b400ff,#ff2fb3);left:-120px;top:6%;transform:rotate(-16deg);animation:float 13s ease-in-out infinite}
+    #admission .ribbon.r2{width:480px;height:240px;background:linear-gradient(90deg,#ff70d1,#7b2bff);right:-60px;bottom:0;transform:rotate(8deg);animation:float 9s ease-in-out infinite}
+
+    @keyframes float{0%{transform:translateY(0) rotate(0)}50%{transform:translateY(-24px) rotate(6deg)}100%{transform:translateY(0) rotate(0)}}
+
+    /* Hero */
+    .hero{display:flex;gap:28px;align-items:center}
+    .hero .left{flex:1}
+    .hero h1{font-size:3rem;margin-bottom:12px}
+    .hero p{opacity:.9;line-height:1.5}
+
+    /* Cards / Courses list */
+    .grid{display:grid;grid-template-columns:1fr 320px;gap:20px}
+    .courses-list{display:grid;gap:16px}
+    .course-card{padding:18px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));backdrop-filter:blur(6px);box-shadow:0 6px 30px rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.04)}
+    .course-card h3{font-size:1.2rem;margin-bottom:8px}
+    .topics{font-size:.95rem;line-height:1.5;color:#dceeff}
+
+    /* Fees sidebar */
+    .sidebar{padding:18px;border-radius:12px;height:fit-content}
+    .fee-item{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed rgba(255,255,255,.04)}
+    .fee-item:last-child{border-bottom:none}
+
+    /* Admission form */
+    form.adm-form{display:grid;gap:12px;padding:20px;border-radius:12px}
+    input,select,textarea{padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.08);background:transparent;color:inherit}
+    .muted{opacity:.9;font-size:.95rem}
+
+    /* Neon decorations for each page */
+    /* Home neon light blue/dark blue text */
+    #home .brand{color:#9be8ff}
+    #home .hero h1{color:#e8fbff}
+    #home .hero .accent{display:inline-block;color:#00e5ff;padding:6px 10px;border-radius:10px;box-shadow:0 0 18px #00e5ff}
+
+    /* Courses neon pink / light blue */
+    #courses .brand{color:#ff6ab3}
+    #courses .course-card{border:1px solid rgba(255,106,179,.14)}
+    #courses h2{color:#ffd7f0}
+    #courses .course-title{color:#ff6ab3;font-weight:800;text-shadow:0 0 10px rgba(255,106,179,.45)}
+
+    /* Admission neon purple/pink */
+    #admission .brand{color:#d89bff}
+    #admission label{font-weight:700}
+    #admission .submit{padding:12px 16px;border-radius:10px;border:none;cursor:pointer;font-weight:800}
+
+    /* small screens */
+    @media (max-width:900px){
+      .grid{grid-template-columns:1fr;padding-bottom:40px}
+      .hero{flex-direction:column}
+      .hero h1{font-size:2.2rem}
+      nav{flex-direction:column;align-items:flex-start}
+      .navlinks{margin-top:10px}
+    }
+
+    /* little glow underlines for nav */
+    .navlinks a{position:relative}
+    .navlinks a.active::after{content:'';position:absolute;left:6px;right:6px;bottom:-6px;height:6px;border-radius:6px;filter:blur(8px);opacity:.9}
+    #home .navlinks a.active::after{background:linear-gradient(90deg,#00e5ff,#0056ff)}
+    #courses .navlinks a.active::after{background:linear-gradient(90deg,#ff2fa8,#00d8ff)}
+    #admission .navlinks a.active::after{background:linear-gradient(90deg,#b400ff,#ff2fb3)}
+
+    /* tiny footer */
+    footer{padding:18px 0;text-align:center;opacity:.8;font-size:.9rem}
+
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="bg-anim">
+      <!-- ribbons for each page; visible only via page container id -->
+      <div id="home-ribbons" class="ribbon r1"></div>
+      <div id="home-ribbons-2" class="ribbon r2"></div>
+    </div>
+    <div class="container">
+   <nav>
+  <div class="brand neon-text">
+<img src="armeen image.png" alt="Glowing Future Logo" style="height:50px; margin-bottom:10px;">
+  </div>
+</nav>
+        <div class="navlinks">
+          <a href="#home" data-target="home" class="navlink btn">Home</a>
+          <a href="#courses" data-target="courses" class="navlink btn">Courses</a>
+          <a href="#admission" data-target="admission" class="navlink btn">Admission</a>
+        </div>
+      </nav>
+  </header>
+  <!-- PAGES (SPA-style) -->
+  <main>
+    <section id="home" class="page active">
+      <div class="bg-anim">
+        <div class="ribbon r1"></div>
+        <div class="ribbon r2"></div>
+      </div>
+      <div class="container">
+        <div class="hero">
+          <div class="left">
+            <h1 class="neon-text">Welcome to <span class="accent">Glowing Future</span></h1>
+            <p class="muted">Interactive live courses with neon vibes. Learn CIT, Web Development, and Graphics Designing — live 3 days a week (Tuesday, Thursday, Saturday). Flexible schedules, small batches, and real-world projects.</p>
+            <div style="margin-top:18px">
+              <a class="btn" href="#courses" data-target="courses">Browse Courses</a>
+              <a class="btn" href="#admission" data-target="admission">Apply Now</a>
+            </div>
+          </div>
+          <div class="right" style="width:360px">
+            <div style="padding:18px;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));backdrop-filter:blur(6px);">
+              <h3 style="margin-bottom:8px">Why choose us?</h3>
+              <ul style="line-height:1.6;opacity:.95">
+                <li>Live practical sessions</li>
+                <li>Projects & portfolio</li>
+                <li>Affordable fees & flexible timings</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="courses" class="page">
+      <div class="bg-anim">
+        <div class="ribbon r1"></div>
+        <div class="ribbon r2"></div>
+      </div>
+      <div class="container">
+        <nav style="margin-bottom:18px;display:flex;justify-content:space-between;align-items:center">
+          <div class="brand neon-text">Glowing Future</div>
+          <div class="muted">Courses — neon pink & light blue theme</div>
+        </nav>
+
+        <div class="grid">
+          <div>
+            <h2 class="neon-text">Our Courses</h2>
+            <div class="courses-list">
+
+              <article class="course-card">
+                <h3 class="course-title">CIT (Certificate in Information Technology)</h3>
+                <div class="topics">
+                  <strong>Topics covered:</strong>
+                  <ul>
+                    <li>Computer Basics & Operating Systems (Windows/Linux)</li>
+                    <li>MS Office (Word, Excel, PowerPoint)</li>
+                    <li>Internet & Email, File Management</li>
+                    <li>Introduction to Networking & Security</li>
+                    <li>Basic Troubleshooting & Maintenance</li>
+                    <li>Intro to Databases & SQL</li>
+                    <li>Practical assignments and certificate project</li>
+                  </ul>
+                </div>
+              </article>
+
+              <article class="course-card">
+                <h3 class="course-title">Web Development (Full-Stack)</h3>
+                <div class="topics">
+                  <strong>Topics covered:</strong>
+                  <ul>
+                    <li>HTML, CSS, Responsive Layouts</li>
+                    <li>JavaScript (ES6+), DOM Manipulation</li>
+                    <li>Frontend frameworks overview (React basics)</li>
+                    <li>Backend with Node.js & Express</li>
+                    <li>Databases (MongoDB / SQL basics)</li>
+                    <li>Version control (Git/GitHub) & Deployment</li>
+                    <li>Project: Full-stack portfolio website</li>
+                  </ul>
+                </div>
+              </article>
+
+              <article class="course-card">
+                <h3 class="course-title">Graphics Designing</h3>
+                <div class="topics">
+                  <strong>Topics covered:</strong>
+                  <ul>
+                    <li>Design fundamentals: color, typography, layout</li>
+                    <li>Adobe Photoshop: retouching, compositing</li>
+                    <li>Adobe Illustrator: vectors & logos</li>
+                    <li>UI basics & designing simple interfaces</li>
+                    <li>Social media creatives & print-ready files</li>
+                    <li>Portfolio project & client workflow</li>
+                  </ul>
+                </div>
+              </article>
+
+            </div>
+          </div>
+
+          <aside class="sidebar course-card" style="border:1px solid rgba(255,255,255,.04)">
+            <h3 style="margin-bottom:12px">Fees & Schedule</h3>
+            <div class="fee-item"><div>CIT</div><div>Rs 5,000</div></div>
+            <div class="fee-item"><div>Web Development</div><div>Rs 15,000</div></div>
+            <div class="fee-item"><div>Graphics Designing</div><div>Rs 18,000</div></div>
+
+            <hr style="margin:12px 0;border:none;border-top:1px dashed rgba(255,255,255,.04)">
+            <div class="muted" style="margin-bottom:8px">Live class days (weekly):</div>
+            <ul class="muted">
+              <li>Tuesday</li>
+              <li>Thursday</li>
+              <li>Saturday</li>
+            </ul>
+
+            <div style="margin-top:14px">
+              <a href="#admission" data-target="admission" class="btn">Apply for Admission</a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section id="admission" class="page">
+      <div class="bg-anim">
+        <div class="ribbon r1"></div>
+        <div class="ribbon r2"></div>
+      </div>
+
+      <div class="container">
+        <nav style="margin-bottom:18px;display:flex;justify-content:space-between;align-items:center">
+          <div class="brand neon-text">Glowing Future</div>
+          <div class="muted">Admission form — neon purple / pink theme</div>
+        </nav>
+
+        <div class="grid">
+          <div>
+            <div class="course-card">
+              <h2 class="neon-text">Admission Form</h2>
+              <p class="muted">Fill the form below to apply. We run live batches 3 days a week — Tue, Thu, Sat. Choose your preferred course and timing.</p>
+
+              <form id="admissionForm" class="adm-form">
+                <label>Full name <input required name="name" id="name"></label>
+                <label>Email <input required type="email" name="email" id="email"></label>
+                <label>Phone <input required name="phone" id="phone"></label>
+                <label>Choose course
+                  <select name="course" id="course">
+                    <option value="CIT">CIT</option>
+                    <option value="Web Development">Web Development</option>
+                    <option value="Graphics Designing">Graphics Designing</option>
+                  </select>
+                </label>
+                <label>Preferred batch time <select name="time" id="time">
+                  <option>Evening (6pm - 8pm)</option>
+                  <option>Morning (10am - 12pm)</option>
+                  <option>Weekend (2pm - 4pm)</option>
+                </select></label>
+                <label>Message / notes <textarea id="notes" rows="3"></textarea></label>
+
+                <div style="display:flex;gap:10px;align-items:center">
+                  <button type="submit" class="submit" style="background:linear-gradient(90deg,#b400ff,#ff2fb3);color:white">Submit Application</button>
+                  <div id="formResult" class="muted"></div>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <aside class="sidebar course-card">
+            <h3>Batch Information</h3>
+            <p class="muted">Live sessions per week: <strong>3</strong></p>
+            <ul class="muted">
+              <li>Tuesday — Practical + theory</li>
+              <li>Thursday — Hands-on lab / assignments</li>
+              <li>Saturday — Project day & review</li>
+            </ul>
+
+            <p class="muted">Payment methods: Bank transfer, Easypaisa/ JazzCash (add account details here).</p>
+            <p class="muted">After submission we will contact you on the given phone/email to confirm and share joining instructions.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="container">© Glowing Future — Live Courses</div>
+  </footer>
+
+  <script>
+    // SPA navigation (hash + data-target)
+    const pages = Array.from(document.querySelectorAll('.page'));
+    const navlinks = Array.from(document.querySelectorAll('.navlink'));
+
+    function showPage(id){
+      pages.forEach(p=>p.classList.toggle('active', p.id===id));
+      // update nav active and body id for theme ribbons
+      navlinks.forEach(a=>a.classList.toggle('active', a.dataset.target===id));
+      document.body.setAttribute('data-page', id);
+      // adjust header ribbons container id class mapping
+      const header = document.querySelector('.bg-anim');
+      // to ensure correct ribbons show, copy page ribbons into header bg-anim
+      // For simplicity we change top-level ribbons by swapping styles via page id
+      document.querySelectorAll('header .ribbon').forEach(n=>n.remove());
+      const homeR1 = document.createElement('div'); homeR1.className='ribbon r1';
+      const homeR2 = document.createElement('div'); homeR2.className='ribbon r2';
+      document.querySelector('header .bg-anim').appendChild(homeR1);
+      document.querySelector('header .bg-anim').appendChild(homeR2);
+      // also highlight body with page id to change nav glow color (CSS uses page id selectors on sections)
+      // scroll top
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+
+    // attach link clicks
+    navlinks.forEach(a=>a.addEventListener('click', e=>{
+      e.preventDefault();
+      const t = a.dataset.target;
+      history.pushState(null,'', '#' + t);
+      showPage(t);
+    }));
+
+    // load by hash
+    function loadFromHash(){
+      const h = location.hash.replace('#','') || 'home';
+      showPage(h);
+    }
+    window.addEventListener('popstate', loadFromHash);
+    loadFromHash();
+
+    // Admission form handling
+    const form = document.getElementById('admissionForm');
+    form.addEventListener('submit', e=>{
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const course = document.getElementById('course').value;
+      const time = document.getElementById('time').value;
+      const notes = document.getElementById('notes').value.trim();
+      if(!name||!email||!phone){
+        document.getElementById('formResult').textContent = 'Please fill required fields.';
+        return;
+      }
+      const data = {name,email,phone,course,time,notes,submitted: new Date().toISOString()};
+      // store locally (demo). In production, send to your server/API.
+      const store = JSON.parse(localStorage.getItem('gf_applications')||'[]');
+      store.push(data);
+      localStorage.setItem('gf_applications', JSON.stringify(store));
+      document.getElementById('formResult').textContent = 'Application received — we will contact you soon.';
+      form.reset();
+    });
+
+  </script>
+</body>
+</html>
